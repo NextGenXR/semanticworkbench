@@ -77,5 +77,15 @@
   // Python testing configuration
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
-  "python.testing.pytestArgs": ["tests", "-s"]
+  "python.testing.pytestArgs": [
+    "tests",
+    "-s"
+  ],
+  "cursorpyright.analysis.autoImportCompletions": true,
+  "cursorpyright.analysis.diagnosticMode": "workspace",
+  "cursorpyright.analysis.ignore": [
+    "libs"
+  ],
+  "cursorpyright.analysis.inlayHints.functionReturnTypes": true,
+  "cursorpyright.analysis.typeCheckingMode": "standard"
 }

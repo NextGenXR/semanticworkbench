@@ -20,10 +20,13 @@ To build the standalone executable for this project, you must:
 
 1. Ensure you are on a **Windows system**.
 2. Install the development dependencies (including PyInstaller):
+
    ```bash
    make
    ```
+
 3. Run the build command to generate the executable:
+
    ```bash
    make package
    ```
