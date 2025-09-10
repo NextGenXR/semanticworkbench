@@ -6,6 +6,29 @@ This is a [Model Context Protocol](https://github.com/modelcontextprotocol) (MCP
 
 ## Setup and Installation
 
+### Quick Setup (Windows)
+
+For the easiest setup experience on Windows, run:
+
+```batch
+setup.bat
+```
+
+Or for PowerShell users:
+
+```powershell
+.\setup.ps1
+```
+
+These scripts will:
+
+- ✅ Check for Python 3.11/3.12
+- ✅ Install UV package manager if needed (handles PATH issues)
+- ✅ Install all project dependencies
+- ✅ Offer options to build executable or run server directly
+
+### Alternative Setup (Cross-platform)
+
 Simply run:
 
 ```bash
@@ -13,6 +36,16 @@ make
 ```
 
 To create the virtual environment and install dependencies.
+
+### Troubleshooting UV Issues
+
+If you encounter UV installation or PATH issues, run:
+
+```batch
+diagnose-uv.bat
+```
+
+This will analyze your UV installation and provide specific recommendations.
 
 ### Building the Standalone Executable (Windows Only)
 
@@ -29,6 +62,12 @@ To build the standalone executable for this project, you must:
 
    ```bash
    make package
+   ```
+
+   Or use the simplified build script:
+
+   ```batch
+   build.bat
    ```
 
 This will create a `mcp-server-office.exe` file inside the `dist/` folder.
@@ -49,13 +88,13 @@ The server will start in SSE mode and run on port `25566`. To expose the server 
 
 Use the VSCode launch configuration, or run manually:
 
-#### Defaults to stdio transport:
+#### Defaults to stdio transport
 
 ```bash
 uv run -m mcp_server.start
 ```
 
-#### For SSE transport:
+#### For SSE transport
 
 ```bash
 uv run -m mcp_server.start --transport sse --port 25566
@@ -67,7 +106,7 @@ To use this MCP server with a hosted Semantic Workbench assistant, go to [librar
 uv run mcp-tunnel --servers "office:25566"
 ```
 
-#### If you need a public-facing server, use the `--use-ngrok-tunnel` option:
+#### If you need a public-facing server, use the `--use-ngrok-tunnel` option
 
 ```bash
 uv run -m mcp_server.start --use-ngrok-tunnel
