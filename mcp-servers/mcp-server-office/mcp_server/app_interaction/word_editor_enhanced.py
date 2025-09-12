@@ -586,6 +586,11 @@ def replace_image(doc, old_shape: Any, new_image_path: str, preserve_properties:
         The new shape object
     """
     try:
+        # Initialize property variables
+        old_width = None
+        old_height = None
+        old_alt = ""
+
         # Store old properties if preserving
         if preserve_properties:
             old_width = old_shape.Width
@@ -604,7 +609,7 @@ def replace_image(doc, old_shape: Any, new_image_path: str, preserve_properties:
         )
 
         # Restore properties if requested
-        if preserve_properties:
+        if preserve_properties and old_width is not None and old_height is not None:
             new_shape.Width = old_width
             new_shape.Height = old_height
             if old_alt:
@@ -629,13 +634,7 @@ def get_markdown_with_tables_and_images(doc) -> str:
     Returns:
         Markdown representation including tables and images
     """
-    from mcp_server.app_interaction.word_editor import get_markdown_representation
-
-    # Get base markdown
-    markdown_text = get_markdown_representation(doc)
-
     # Process tables
-    markdown_lines = markdown_text.split("\n")
     enhanced_lines = []
 
     for paragraph in doc.Paragraphs:
@@ -660,7 +659,7 @@ def get_markdown_with_tables_and_images(doc) -> str:
 # ============= Integration with MCP Server =============
 
 
-async def create_word_table(doc, rows: int, cols: int, data: list[list[str]] = None, header_row: bool = True) -> str:
+async def create_word_table(doc, rows: int, cols: int, data: list[list[str]] | None = None, header_row: bool = True) -> str:
     """
     MCP tool for creating a table in Word document.
 
@@ -676,7 +675,7 @@ async def create_word_table(doc, rows: int, cols: int, data: list[list[str]] = N
     """
     try:
         style = TableStyle(header_row=header_row)
-        table = create_table(doc, rows, cols, data, style)
+        create_table(doc, rows, cols, data, style)
         return f"Successfully created {rows}x{cols} table"
     except Exception as e:
         return f"Failed to create table: {e}"

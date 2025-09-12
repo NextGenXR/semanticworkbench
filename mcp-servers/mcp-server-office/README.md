@@ -47,6 +47,17 @@ diagnose-uv.bat
 
 This will analyze your UV installation and provide specific recommendations.
 
+### Code Style and Linting
+
+This project uses a **120-character line length limit** for better readability on modern displays. The configuration is set in:
+
+- `ruff.toml` - Ruff linter and formatter configuration
+- `pyproject.toml` - Python project configuration with tool settings
+- `.flake8` - Flake8 configuration for legacy compatibility
+- `.editorconfig` - Editor-agnostic formatting settings
+
+Your IDE should automatically pick up these settings. If you see line length warnings at 79 characters, restart your IDE or check your IDE's Python linting configuration.
+
 ### Building the Standalone Executable (Windows Only)
 
 To build the standalone executable for this project, you must:

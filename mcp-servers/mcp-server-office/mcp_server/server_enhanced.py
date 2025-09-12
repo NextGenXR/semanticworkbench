@@ -2,27 +2,20 @@
 
 """
 Enhanced MCP Server Integration - Adds Table and Media Support
-This module shows how to integrate the new table and media features into the existing MCP server.
-It can be merged with the existing server.py or used as a reference for implementation.
+This module shows how to integrate the new table and media features into the
+existing MCP server.
+It can be merged with the existing server.py or used as a reference for
+ implementation.
 """
 
 from mcp.server.fastmcp import Context, FastMCP
 
-from mcp_server.app_interaction.word_editor import (
-    get_active_document,
-    get_word_app,
-)
+from mcp_server.app_interaction.word_editor import (get_active_document,
+                                                    get_word_app)
 from mcp_server.app_interaction.word_editor_enhanced import (
-    ImageProperties,
-    TableStyle,
-    create_table,
-    get_all_images_info,
-    get_markdown_with_tables_and_images,
-    get_table_as_markdown,
-    insert_image_from_base64,
-    insert_image_from_file,
-    insert_image_from_url,
-)
+    ImageProperties, TableStyle, create_table, get_all_images_info,
+    get_markdown_with_tables_and_images, get_table_as_markdown,
+    insert_image_from_base64, insert_image_from_file, insert_image_from_url)
 
 
 def add_enhanced_word_tools(mcp: FastMCP) -> None:
@@ -37,11 +30,11 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
     async def create_word_table(
         rows: int,
         cols: int,
+        ctx: Context,
         data: list[list[str]] | None = None,
         header_row: bool = True,
         style_name: str = "Table Grid",
         auto_fit: bool = True,
-        ctx: Context = None,
     ) -> str:
         """
         Create a table in the active Word document.
@@ -51,7 +44,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             cols: Number of columns for the table
             data: Optional 2D list of cell values (strings)
             header_row: Whether the first row should be formatted as a header
-            style_name: Word table style name (e.g., "Table Grid", "Light List", "Medium Grid 1")
+            style_name: Word table style name
+                (e.g., "Table Grid", "Light List", "Medium Grid 1")
             auto_fit: Whether to auto-fit the table to content
 
         Returns:
@@ -59,23 +53,34 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
         Example:
             Create a 3x3 table with sample data:
-            data = [["Name", "Age", "City"], ["Alice", "30", "NYC"], ["Bob", "25", "LA"]]
+            data = [
+                ["Name", "Age", "City"],
+                ["Alice", "30", "NYC"],
+                ["Bob", "25", "LA"]
+            ]
         """
         try:
             word = get_word_app()
             doc = get_active_document(word)
 
-            style = TableStyle(style_name=style_name, header_row=header_row, auto_fit=auto_fit)
+            style = TableStyle(
+                style_name=style_name,
+                header_row=header_row,
+                auto_fit=auto_fit
+            )
 
-            table = create_table(doc, rows, cols, data, style)
+            create_table(doc, rows, cols, data, style)
 
-            return f"✓ Successfully created {rows}×{cols} table with style '{style_name}'"
+            return (
+                f"✓ Successfully created {rows}×{cols} table "
+                f"with style '{style_name}'"
+            )
 
         except Exception as e:
             return f"✗ Failed to create table: {e!s}"
 
     @mcp.tool()
-    async def create_table_from_markdown(markdown: str, ctx: Context = None) -> str:
+    async def create_table_from_markdown(markdown: str, ctx: Context) -> str:
         """
         Create a Word table from markdown table syntax.
 
@@ -107,7 +112,7 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             return f"✗ Failed to create table from markdown: {e!s}"
 
     @mcp.tool()
-    async def get_word_tables_as_markdown(ctx: Context = None) -> str:
+    async def get_word_tables_as_markdown(ctx: Context) -> str:
         """
         Extract all tables from the Word document as markdown.
 
@@ -136,13 +141,13 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def insert_image_into_word(
         source: str,
+        ctx: Context,
         source_type: str = "file",
         width: int | None = None,
         height: int | None = None,
         caption: str | None = None,
         alt_text: str = "",
         alignment: str = "center",
-        ctx: Context = None,
     ) -> str:
         """
         Insert an image into the Word document from various sources.
@@ -151,7 +156,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             source: Image source - file path, URL, or base64 data
             source_type: Type of source - "file", "url", or "base64"
             width: Optional width in pixels
-            height: Optional height in pixels (if both width and height are set, aspect ratio may not be maintained)
+            height: Optional height in pixels (if both width and height are
+            set, aspect ratio may not be maintained)
             caption: Optional caption text to add below the image
             alt_text: Alternative text for accessibility
             alignment: Image alignment - "left", "center", "right", or "inline"
@@ -169,7 +175,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             doc = get_active_document(word)
 
             # Map alignment string to enum
-            from mcp_server.app_interaction.word_editor_enhanced import ImageAlignment
+            from mcp_server.app_interaction.word_editor_enhanced import \
+                ImageAlignment
 
             alignment_map = {
                 "left": ImageAlignment.LEFT,
@@ -182,7 +189,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
                 width=width,
                 height=height,
                 alt_text=alt_text,
-                alignment=alignment_map.get(alignment.lower(), ImageAlignment.CENTER),
+                alignment=alignment_map.get(alignment.lower(),
+                ImageAlignment.CENTER),
                 caption=caption,
             )
 
@@ -205,7 +213,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
             # Add caption if provided
             if caption and shape:
-                from mcp_server.app_interaction.word_editor_enhanced import add_image_caption
+                from mcp_server.app_interaction.word_editor_enhanced import \
+                    add_image_caption
 
                 add_image_caption(doc, shape, caption)
 
@@ -215,7 +224,7 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             return f"✗ Failed to insert image: {e!s}"
 
     @mcp.tool()
-    async def get_document_images_info(ctx: Context = None) -> str:
+    async def get_document_images_info(ctx: Context) -> str:
         """
         Get information about all images in the Word document.
 
@@ -249,7 +258,7 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
     @mcp.tool()
     async def update_table_cell(
-        table_index: int, row: int, col: int, value: str, bold: bool = False, italic: bool = False, ctx: Context = None
+        table_index: int, row: int, col: int, value: str, ctx: Context, bold: bool = False, italic: bool = False
     ) -> str:
         """
         Update a specific cell in a Word table.
@@ -280,7 +289,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             if col < 1 or col > table.Columns.Count:
                 return f"✗ Invalid column {col}. Table has {table.Columns.Count} columns."
 
-            from mcp_server.app_interaction.word_editor_enhanced import update_table_cell
+            from mcp_server.app_interaction.word_editor_enhanced import \
+                update_table_cell
 
             update_table_cell(table, row, col, value, bold, italic)
 
@@ -291,7 +301,7 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
     @mcp.tool()
     async def add_table_row(
-        table_index: int, data: list[str] | None = None, position: int = -1, ctx: Context = None
+        table_index: int, ctx: Context, data: list[str] | None = None, position: int = -1
     ) -> str:
         """
         Add a row to an existing Word table.
@@ -313,7 +323,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
             table = doc.Tables(table_index)
 
-            from mcp_server.app_interaction.word_editor_enhanced import add_table_row
+            from mcp_server.app_interaction.word_editor_enhanced import \
+                add_table_row
 
             add_table_row(table, data, position)
 
@@ -325,7 +336,7 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
     @mcp.tool()
     async def add_table_column(
-        table_index: int, data: list[str] | None = None, position: int = -1, ctx: Context = None
+        table_index: int, ctx: Context, data: list[str] | None = None, position: int = -1
     ) -> str:
         """
         Add a column to an existing Word table.
@@ -347,7 +358,8 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
 
             table = doc.Tables(table_index)
 
-            from mcp_server.app_interaction.word_editor_enhanced import add_table_column
+            from mcp_server.app_interaction.word_editor_enhanced import \
+                add_table_column
 
             add_table_column(table, data, position)
 
@@ -358,7 +370,7 @@ def add_enhanced_word_tools(mcp: FastMCP) -> None:
             return f"✗ Failed to add table column: {e!s}"
 
     @mcp.tool()
-    async def get_enhanced_document_content(ctx: Context = None) -> str:
+    async def get_enhanced_document_content(ctx: Context) -> str:
         """
         Get the Word document content with enhanced markdown including tables and image references.
         This provides a more complete representation than the standard get_word_content.

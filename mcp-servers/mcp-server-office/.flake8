@@ -1,0 +1,19 @@
+[flake8]
+max-line-length = 120
+extend-ignore =
+    # Line break before binary operator (conflicts with Black)
+    W503,
+    # Line break after binary operator (conflicts with Black)
+    W504,
+per-file-ignores =
+    # Ignore unused imports in __init__.py files
+    __init__.py:F401
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    .env,
+    build,
+    dist
+
+
